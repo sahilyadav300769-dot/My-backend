@@ -8,6 +8,12 @@
 <meta name="description" content="NEXORA AI - a futuristic AI assistant">
 <title>NEXORA AI</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CjxkZWZzPgo8bGluZWFyR3JhZGllbnQgaWQ9ImciIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIxIj4KPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjYTg1NWY3Ii8+PHN0b3Agb2Zmc2V0PSIuNTUiIHN0b3AtY29sb3I9IiMzYjgyZjYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMyMmQzZWUiLz4KPC9saW5lYXJHcmFkaWVudD4KPC9kZWZzPgo8cmVjdCB3aWR0aD0iNjQiIGhlaWdodD0iNjQiIHJ4PSIxNiIgZmlsbD0iIzBhMGExOCIvPgo8Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjIiIG9wYWNpdHk9Ii41Ii8+CjxwYXRoIGQ9Ik0xOSA0NlYxOGwyNiAyOFYxOCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSJ1cmwoI2cpIiBzdHJva2Utd2lkdGg9IjYiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSI0NSIgY3k9IjE4IiByPSIzIiBmaWxsPSIjMjJkM2VlIi8+Cjwvc3ZnPgo=" type="image/svg+xml">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="NEXORA">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <style>
 :root{
   --bg:#07070f; --bg2:#0d0d1c;
@@ -108,6 +114,10 @@ button{cursor:pointer;background:none;border:0}
 @media (min-width:600px) and (max-width:899px){
   .composer{width:min(640px,calc(100% - 48px))}
 }
+
+.mic-lang{align-self:center;min-width:34px;height:28px;padding:0 8px;border-radius:999px;font-size:.72rem;font-weight:700;letter-spacing:.04em;color:var(--muted);border:1px solid rgba(var(--tint),.18);background:rgba(var(--tint),.05);transition:.2s}
+.mic-lang:hover{color:var(--text)}
+.mic-lang[hidden]{display:none}
 
 /* Orb with 4 states: idle, listening, processing, speaking.
    Only transform/opacity are animated (cheap on Android GPUs). */
@@ -367,7 +377,8 @@ button{cursor:pointer;background:none;border:0}
     <input type="file" id="imgFile" accept="image/jpeg,image/png,image/webp" hidden>
     <form class="composer glass" id="composer" autocomplete="off">
       <button type="button" class="icon-btn" id="imgBtn" aria-label="Attach an image from your gallery" title="Attach image">&#128444;</button>
-      <textarea id="input" rows="1" placeholder="Message NEXORA AI..." aria-label="Message"></textarea>
+      <textarea id="input" rows="1" placeholder="Ask NEXORA AI..." aria-label="Message"></textarea>
+      <button type="button" class="mic-lang" id="micLang" aria-label="Mic language" title="Mic language">HI</button>
       <button type="button" class="icon-btn" id="micBtn" aria-label="Microphone" aria-pressed="false" title="Speak">&#127908;</button>
       <button type="submit" class="send" id="sendBtn" aria-label="Send">&#10148;</button>
     </form>
@@ -385,10 +396,10 @@ button{cursor:pointer;background:none;border:0}
         <select id="providerSelect" aria-label="AI provider"></select></div>
       <div class="st-item"><div><b>Theme</b><small id="themeHint">Colours of the app</small></div>
         <select id="themeSelect" aria-label="Theme"></select></div>
-      <div class="st-item"><div><b>Preferred language</b><small id="langHint">Auto: replies in the language you write in</small></div>
+      <div class="st-item"><div><b>Install app</b><small id="installHint">Add NEXORA to your home screen like a normal app</small></div>
+        <button type="button" class="btn-ghost" id="installApp">Install</button></div>
+      <div class="st-item"><div><b>Preferred language</b><small id="langHint">Auto: replies in the language you write; mic guesses (tap HI/EN on the mic)</small></div>
         <select id="langSelect" aria-label="Preferred language"></select></div>
-      <div class="st-item"><div><b>Voice input language</b><small id="vlHint">The language you speak into the mic</small></div>
-        <select id="voiceLangSelect" aria-label="Voice input language"></select></div>
       <div class="st-item"><div><b>Send after speaking</b><small>Sends your message when you stop talking</small></div>
         <label class="switch"><input type="checkbox" id="autoSend" aria-label="Send after speaking"><span></span></label></div>
       <div class="st-item"><div><b>Read answers aloud</b><small id="asHint">Speak each new answer automatically</small></div>
@@ -409,7 +420,7 @@ button{cursor:pointer;background:none;border:0}
       <div class="st-about">
         <b>About NEXORA AI</b>
         <p>A free, mobile-first AI assistant. Your chats stay on your own device, so clearing browser data, private mode or a new phone can erase them: use Export backup now and then. A photo you attach is shrunk on your phone, then sent to the AI provider so it can read it, and it is saved inside that chat on this device. Clearing browser data or changing devices can remove them, so keep a backup. AI answers need an internet connection.</p>
-        <small>Version 0.9 &middot; Phase 9 (settings and backup)</small>
+        <small>Version 0.10 &middot; Phase 10 (install, offline, security)</small>
       </div>
     </div>
   </section>
@@ -1089,7 +1100,7 @@ const ERRORS = {
   'no-speech': "I didn't hear anything. Tap the mic and speak again.",
   'audio-capture': 'No microphone was found, or another app is using it.',
   network: 'Voice recognition needs an internet connection. Please check your network.',
-  'language-not-supported': 'This browser cannot recognise that language by voice. Pick another Voice input language in Settings.',
+  'language-not-supported': 'This browser cannot recognise that language by voice. Choose another Preferred language in Settings.',
   'start-failed': 'Could not start the microphone. Please try again.',
 };
 const describeError = (code) => ERRORS[code] || `Voice input stopped (${code}).`;
@@ -1364,6 +1375,41 @@ function parseBackup(text) {
 return { BACKUP_APP, BACKUP_FORMAT, BackupError, MAX_BACKUP_BYTES, parseBackup };
 })();
 
+__m.pwa = (() => {
+// Phase 10: installable app (PWA) + offline shell. Nothing here touches chats, keys or the AI API.
+let deferred = null;           // the browser's "install" prompt, kept until the user taps Install
+let listener = () => {};
+
+const isStandalone = () => {
+  try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; }
+};
+
+// 'installed' (running as an app) | 'ready' (browser can show its install prompt now) | 'manual' (use the browser menu)
+const installState = () => (isStandalone() ? 'installed' : deferred ? 'ready' : 'manual');
+
+function initPwa(onChange) {
+  listener = onChange;
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferred = e; listener(installState()); });
+  window.addEventListener('appinstalled', () => { deferred = null; listener('installed'); });
+  try { matchMedia('(display-mode: standalone)').addEventListener('change', () => listener(installState())); } catch (e) { /* old browser */ }
+  if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+    const reg = () => navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch((e) => console.warn('Offline mode not available:', e && e.message));
+    if (document.readyState === 'complete') reg(); else window.addEventListener('load', reg, { once: true });
+  }
+  listener(installState());
+}
+
+async function promptInstall() {
+  if (!deferred) return 'unavailable';
+  const e = deferred; deferred = null;       // a prompt can only be used once
+  try { await e.prompt(); const r = await e.userChoice; return r && r.outcome === 'accepted' ? 'accepted' : 'dismissed'; }
+  catch (err) { return 'unavailable'; }
+  finally { listener(installState()); }
+}
+
+return { isStandalone, installState, initPwa, promptInstall };
+})();
+
 __m.app = (() => {
 // UI behaviour + chat flow + voice + image attachments.
 const { setState, ripple } = __m.orb;
@@ -1375,6 +1421,7 @@ const { LANGUAGES, detectLanguage, langLabel } = __m.lang;
 const voice = __m.voice;
 const { prepareImage, ImageError } = __m.image;
 const { THEMES, applyTheme, getTheme } = __m.theme;
+const { initPwa, promptInstall, installState } = __m.pwa;
 const { parseBackup, BackupError, BACKUP_APP, BACKUP_FORMAT, MAX_BACKUP_BYTES } = __m.backup;
 const $ = (id) => document.getElementById(id);
 
@@ -1419,6 +1466,7 @@ $('chips').addEventListener('click', (e) => {
 
 // ---- Chat view ----
 let currentChatId = null, saveQueue = Promise.resolve(), dbOk = false;
+let micLangReady = false;
 let aborter = null, provider = '', langPref = 'auto', providerList = null;
 
 const chat = createChat({
@@ -1491,6 +1539,7 @@ async function generate() {
   }
   const lastUser = [...msgs].reverse().find((m) => m.role === 'user');
   const detected = detectLanguage(lastUser && lastUser.content) || undefined;
+  if (detected) { lastLangId = detected; micPick = null; if (micLangReady) refreshMicChip(); }
   const h = chat.startAssistant();
   const ac = new AbortController(); aborter = ac;
   setBusy(true); setState('processing');
@@ -1555,8 +1604,9 @@ function updateNote() {
   else noteEl.textContent = d ? `Detected: ${langLabel(d)}` : defaultNote;
 }
 function applyLangHint() {
-  $('langHint').textContent = langPref === 'auto' ? 'Auto: replies in the language you write in' : `Always replies in ${langLabel(langPref)}`;
+  $('langHint').textContent = langPref === 'auto' ? 'Auto: replies in the language you write; mic guesses (tap HI/EN on the mic)' : `Replies and the mic both use ${langLabel(langPref)}`;
   updateNote();
+  if (typeof refreshMicChip === 'function' && micLangReady) refreshMicChip();
 }
 langSelect.addEventListener('change', () => {
   langPref = langSelect.value; applyLangHint();
@@ -1667,20 +1717,40 @@ imgFile.addEventListener('change', async () => {
 $('attachRemove').addEventListener('click', clearAttach);
 
 // ---- Voice (Phase 7): mic input + read-aloud ----
-let voiceLang = 'follow', autoSend = false, autoSpeak = false;
+let autoSend = false, autoSpeak = false, lastLangId = null, micPick = null;   // Mic language follows the Preferred language; in Auto it guesses from the chat (micPick = one-tap choice, not saved)
 const micBtn = $('micBtn');
 const idleIfFree = () => { if (!chat.busy && !voice.isListening() && !voice.isSpeaking()) setState('idle'); };
 function setMic(on) {
   micBtn.classList.toggle('rec', on); micBtn.setAttribute('aria-pressed', String(on));
   micBtn.setAttribute('aria-label', on ? 'Stop listening' : 'Microphone'); micBtn.title = on ? 'Tap to stop' : 'Speak';
 }
+const micLang = $('micLang');
+const micGuess = () => (lastLangId === 'en' ? 'en' : lastLangId && lastLangId !== 'hinglish' ? lastLangId : 'hi');
+const micId = () => (langPref !== 'auto' ? langPref : (micPick || micGuess()));
+function refreshMicChip() {
+  if (!micLang) return;
+  const id = micId(), code = voice.recogTag(id).split('-')[0].toUpperCase();
+  micLang.textContent = code;
+  const auto = langPref === 'auto';
+  micLang.disabled = !auto;
+  micLang.title = auto ? `Mic listens in ${langLabel(id)} (guessed). Tap to switch Hindi / English` : `Mic listens in ${langLabel(id)} (your Preferred language)`;
+  micLang.setAttribute('aria-label', micLang.title);
+}
+function cycleMicLang() {
+  if (voice.isListening()) { toast('Stop the mic first, then change the language.'); return; }
+  if (langPref !== 'auto') return;
+  micPick = micId() === 'en' ? 'hi' : 'en';
+  refreshMicChip(); toast(`Mic will listen in ${langLabel(micPick)}`);
+}
+micLangReady = true; refreshMicChip();
+if (micLang) { if (voice.canListen) micLang.addEventListener('click', cycleMicLang); else micLang.hidden = true; }
 function toggleMic() {
   if (!voice.canListen) { toast("Voice input isn't supported in this browser. Please open NEXORA AI in Chrome."); return; }
   if (voice.isListening()) { voice.stopListening(); return; }
   if (chat.busy) { toast('Wait for the answer to finish, or press Stop.'); return; }
   stopSpeak();
   const base = input.value.trim(), sep = base ? ' ' : '';
-  const id = voiceLang === 'follow' ? (langPref === 'auto' ? 'hi' : langPref) : voiceLang;
+  const id = micId();
   setMic(true); setState('listening');
   voice.startListening({
     lang: voice.recogTag(id),
@@ -1715,10 +1785,8 @@ function speakText(text, el) {
 }
 
 // settings controls
-const vlSel = $('voiceLangSelect'), voiceSel = $('voiceSelect'), rateSel = $('rateSelect');
+const voiceSel = $('voiceSelect'), rateSel = $('rateSelect');
 const savePref = (k, v) => dbReady.then(() => db.setPref(k, v)).catch(() => {});
-{ const o = document.createElement('option'); o.value = 'follow'; o.textContent = 'Same as Preferred language'; vlSel.appendChild(o); }
-for (const l of LANGUAGES) if (l.id !== 'auto') { const o = document.createElement('option'); o.value = l.id; o.textContent = l.label; vlSel.appendChild(o); }
 for (const r of [0.75, 1, 1.25, 1.5, 2]) { const o = document.createElement('option'); o.value = String(r); o.textContent = r === 1 ? 'Normal (1x)' : `${r}x`; rateSel.appendChild(o); }
 rateSel.value = '1';
 function fillVoices() {
@@ -1739,9 +1807,8 @@ else {
   for (const id of ['voiceSelect', 'rateSelect', 'testVoice', 'autoSpeak']) $(id).disabled = true;
   $('voiceHint').textContent = 'Reading aloud is not supported in this browser'; $('asHint').textContent = 'Not supported in this browser';
 }
-if (!voice.canListen) { vlSel.disabled = true; $('autoSend').disabled = true; $('vlHint').textContent = 'Voice input is not supported in this browser (use Chrome)'; }
+if (!voice.canListen) { $('autoSend').disabled = true; }
 
-vlSel.addEventListener('change', () => { voiceLang = vlSel.value; savePref('voiceLang', voiceLang); });
 $('autoSend').addEventListener('change', (e) => { autoSend = e.target.checked; savePref('autoSend', autoSend); });
 $('autoSpeak').addEventListener('change', (e) => { autoSpeak = e.target.checked; savePref('autoSpeak', autoSpeak); });
 voiceSel.addEventListener('change', () => { voice.cfg.voiceURI = voiceSel.value; savePref('voiceURI', voiceSel.value); });
@@ -1753,8 +1820,7 @@ $('testVoice').addEventListener('click', () => {
 });
 dbReady.then(async () => {
   if (!dbOk) return;
-  const vl = await db.getPref('voiceLang', 'follow');
-  if ([...vlSel.options].some((o) => o.value === vl)) { voiceLang = vl; vlSel.value = vl; }
+  refreshMicChip();
   autoSend = (await db.getPref('autoSend', false)) === true; $('autoSend').checked = autoSend;
   autoSpeak = (await db.getPref('autoSpeak', false)) === true && voice.canSpeak; $('autoSpeak').checked = autoSpeak;
   const rate = Number(await db.getPref('rate', 1)); if ([0.75, 1, 1.25, 1.5, 2].includes(rate)) { voice.cfg.rate = rate; rateSel.value = String(rate); }
@@ -1791,6 +1857,25 @@ input.addEventListener('keydown', (e) => {
 });
 $('newChatBtn').addEventListener('click', () => { closeDrawer(); newChat(); input.focus(); });
 $('chatSearch').addEventListener('input', () => {});
+
+
+// ---- Install app + offline (Phase 10) ----
+const installBtn = $('installApp'), installHint = $('installHint');
+function showInstall(state) {
+  if (state === 'installed') { installHint.textContent = 'NEXORA is running as an installed app.'; installBtn.hidden = true; return; }
+  installBtn.hidden = false;
+  if (state === 'ready') { installHint.textContent = 'Add NEXORA to your home screen like a normal app.'; installBtn.textContent = 'Install'; }
+  else { installHint.textContent = 'In Chrome: menu (three dots) > Install app, or Add to Home screen.'; installBtn.textContent = 'How?'; }
+}
+installBtn.addEventListener('click', async () => {
+  if (installState() !== 'ready') { toast('Chrome menu (three dots) > Install app, or Add to Home screen.'); return; }
+  const r = await promptInstall();
+  if (r === 'dismissed') toast('Install cancelled. You can install later from Settings.');
+  else if (r === 'unavailable') toast('Use the Chrome menu > Install app.');
+});
+initPwa(showInstall);
+window.addEventListener('offline', () => toast('You are offline. Chats still open; AI answers need internet.'));
+window.addEventListener('online', () => toast('Back online.'));
 
 return { setBusy };
 })();
